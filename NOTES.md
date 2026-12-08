@@ -1,6 +1,6 @@
 # Design Notes — Depot Night
 
-This document records the key implementation and algorithmic decisions made so far (Parts 1 and 2).
+This document records the key implementation and algorithmic decisions made so far (Parts 1, 2, and 3).
 
 ## Project Structure and Language Choice
 
@@ -24,3 +24,14 @@ This document records the key implementation and algorithmic decisions made so f
   - Per the specification, a `CYCLE` task is a valid task that can reach itself by following dependencies through valid tasks. Excluding `INVALID` tasks when building the subgraph for SCC detection ensures that a valid task participating in a valid cycle is still classified as `CYCLE` even if it also has a dependency on an `INVALID` task.
 - **Reverse-BFS for `BLOCKED` propagation**:
   - Seeding a queue (`collections.deque`) with `INVALID | CYCLE` and traversing `all_dependents` marks every direct and indirect dependent in `O(V + E)` time while explicitly skipping `INVALID` and `CYCLE` tasks.
+
+## Part 3 Decisions
+
+- **Iterative Kahn's topological sort for CPM**:
+  - Filtering to `RUNNABLE` tasks from Part 2 yields a guaranteed acyclic graph (DAG) with positive integer durations. Using Kahn's algorithm with `collections.deque` computes the topological order in `O(V + E)` without recursion, avoiding Python's recursion limit on deep chains.
+- **Deduplicating dependency edges per task**:
+  - Using `dict.fromkeys` on `depends_on` when constructing the RUNNABLE DAG ensures `in_degree` matches unique dependency edges cleanly if a CSV row repeats the same dependency ID.
+- **Single overall project finish for disconnected components**:
+  - Consistent with the specification ("how many minutes it can slip without delaying the final finish"), `latest_finish` for every sink node across all disconnected components is initialized to the global `max(earliest_finish)` rather than each component's local finish.
+- **Empty RUNNABLE guard**:
+  - If zero tasks are `RUNNABLE`, `compute_cpm_timings` returns `[]` immediately rather than calling `max()` on an empty dictionary, producing a header-only `part3_timing.csv`.

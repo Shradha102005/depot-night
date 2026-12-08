@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depot_night.cli import main, run_pipeline
+from depot_night.cli import run_part2
 from depot_night.graph import classify_task_statuses
 from depot_night.models import TaskRow, TaskStatus, TaskStatusResult
 from depot_night.validation import collect_task_definitions, validate_definitions
@@ -229,7 +229,7 @@ class Part2IntegrationTests(unittest.TestCase):
     def test_supplied_example_matches_expected_outputs_exactly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             out_dir = Path(tmp_dir) / "out"
-            part1_path, part2_path = run_pipeline(EXAMPLE_INPUT_DIR, out_dir)
+            part1_path, part2_path = run_part2(EXAMPLE_INPUT_DIR, out_dir)
 
             self.assertEqual(part1_path, out_dir / "part1_checks.csv")
             self.assertEqual(part2_path, out_dir / "part2_status.csv")
@@ -245,7 +245,7 @@ class Part2IntegrationTests(unittest.TestCase):
                 part2_path.read_bytes(), EXAMPLE_EXPECTED_PART2.read_bytes()
             )
 
-    def test_cli_generates_part1_and_part2_only_with_order_preserved(self) -> None:
+    def test_run_part2_generates_part1_and_part2_only_with_order_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             data_dir = Path(tmp_dir) / "data"
             out_dir = Path(tmp_dir) / "out"
@@ -260,8 +260,7 @@ class Part2IntegrationTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            exit_code = main(["--data", str(data_dir), "--out", str(out_dir)])
-            self.assertEqual(exit_code, 0)
+            run_part2(data_dir, out_dir)
             self.assertEqual(
                 sorted(p.name for p in out_dir.iterdir()),
                 ["part1_checks.csv", "part2_status.csv"],

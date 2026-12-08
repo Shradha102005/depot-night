@@ -60,3 +60,14 @@ class TaskStatusResult:
 
     task_id: str
     status: TaskStatus
+
+
+@dataclass(frozen=True)
+class TaskTimingResult:
+    """Part 3 CPM timing output row."""
+
+    task_id: str
+    earliest_start: int
+    earliest_finish: int
+    slack: int
+    critical: int
