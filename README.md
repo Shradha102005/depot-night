@@ -4,15 +4,20 @@ Solution for the **Depot Night** technical assessment.
 
 ## Project Setup
 
-- **Language & Runtime**: Python 3 (standard library only; verified with Python 3.13.5).
+- **Language & Runtime**: Python 3 (standard library only; verified with Python 3.13.5 on Windows and Python 3.14.4 on WSL Ubuntu).
 - **Dependencies**: None required beyond the Python standard library. Tests are written with `unittest` (and are also runnable with `pytest`).
 - **Repository Layout**:
-  - `depot_night/` — modular package separating domain models (`models.py`), CSV I/O (`io_csv.py`), Part 1 validation (`validation.py`), and CLI orchestration (`cli.py`, `__main__.py`).
-  - `tests/` — unit and integration tests for Part 1.
+  - `depot_night/` — modular package separating:
+    - `models.py` — domain models and output enums/dataclasses (`Issue`, `TaskRow`, `TaskDefinition`, `TaskCheckResult`, `TaskStatus`, `TaskStatusResult`).
+    - `io_csv.py` — CSV parsing (`read_tasks_csv`, `parse_dependencies`) and CSV output writers (`write_part1_checks_csv`, `write_part2_status_csv`).
+    - `validation.py` — Part 1 task definition collection and issue classification (`collect_task_definitions`, `validate_definitions`, `validate_tasks`).
+    - `graph.py` — Part 2 dependency graph construction, cycle detection, and blocked propagation (`build_dependency_graphs`, `find_cycle_tasks`, `propagate_blocked_tasks`, `classify_task_statuses`).
+    - `cli.py` & `__main__.py` — CLI entry point (`--data`, `--out`).
+  - `tests/` — unit and integration tests (`test_part1.py`, `test_part2.py`).
   - `Makefile` — root build/run integration (`run` and `test` targets), adapted from `starter/Makefile` so `DATA=./kit/data` works from the repository root while preserving `kit/` and `starter/` unmodified.
   - `kit/` — supplied dataset (`kit/data/`) and example inputs/expected outputs (`kit/example/`).
 
-## How to Run Part 1
+## How to Run
 
 Using `make` from the repository root:
 
@@ -49,15 +54,38 @@ python -m pytest -v
   - Reads `<DATA>/tasks.csv` with columns `task_id,duration_min,needs,depends_on` (pipe-separated dependencies in `depends_on`).
   - Supplied datasets:
     - Main dataset: `kit/data/tasks.csv`
-    - Example dataset: `kit/example/input/tasks.csv` (expected Part 1 output in `kit/example/expected_output/part1_checks.csv`)
+    - Example dataset: `kit/example/input/tasks.csv` (expected outputs in `kit/example/expected_output/`)
 - **Output (`OUT`, default `./out`)**:
-  - Writes `<OUT>/part1_checks.csv` with columns `task_id,issue`, creating the `OUT` directory automatically if it does not exist.
-  - Preserves the first-occurrence order of distinct `task_id` values.
+  - `<OUT>/part1_checks.csv` — columns `task_id,issue`
+  - `<OUT>/part2_status.csv` — columns `task_id,status`
+  - The `OUT` directory is created automatically if it does not exist, and distinct `task_id` values preserve their first-occurrence order from `tasks.csv`.
+
+## Part 2 Implementation Details
+
+### Graph Representation
+
+- First-occurrence task definitions from `collect_task_definitions` are partitioned into:
+  - **Invalid tasks**: Part 1 issue in `{BAD_DURATION, SELF_DEPENDENCY, UNKNOWN_DEPENDENCY}`.
+  - **Valid tasks**: Part 1 issue in `{OK, DUPLICATE}`.
+- `build_dependency_graphs` constructs:
+  - A **valid-only directed dependency graph** (`valid_deps[A]` lists valid tasks `B` that valid task `A` depends on, plus its reverse adjacency `valid_rev_deps[B]`).
+  - A **full reverse-dependency graph** (`all_dependents[B]` lists all defined tasks `A` that depend on defined task `B`, ignoring unknown IDs not present in `tasks.csv`).
+
+### Cycle Detection
+
+- `find_cycle_tasks` runs an **iterative Kosaraju's Strongly Connected Components (SCC)** algorithm on the valid-only dependency graph (`O(V + E)` time, no recursion limit).
+- Any valid task belonging to an SCC of size 2 or greater (or with a self-loop guard) can reach itself through valid dependencies and is classified as `CYCLE`.
+- Because `INVALID` tasks are excluded from the valid subgraph and `CYCLE` is evaluated before `BLOCKED`, a valid task that participates in a cycle through valid tasks is classified as `CYCLE` even if it also depends on an `INVALID` task.
+
+### Blocked Task Identification
+
+- `propagate_blocked_tasks` performs an iterative breadth-first search (`collections.deque`) over `all_dependents`, seeded with all `INVALID` and `CYCLE` tasks.
+- Every valid non-cycle task reachable along reverse dependency edges directly or indirectly depends on an `INVALID`, `CYCLE`, or `BLOCKED` task and is marked `BLOCKED`.
+- All remaining valid tasks are classified as `RUNNABLE`.
 
 ## Current Implementation Status
 
-- **Part 1 — Find broken task entries (`part1_checks.csv`)**: Implemented.
-  - Uses the first occurrence of each `task_id` as its definition and classifies issues in priority order: `BAD_DURATION`, `SELF_DEPENDENCY`, `UNKNOWN_DEPENDENCY`, `DUPLICATE`, `OK`.
-- **Part 2 — What can ever be done (`part2_status.csv`)**: Not yet implemented.
+- **Part 1 — Find broken task entries (`part1_checks.csv`)**: Implemented and tested.
+- **Part 2 — What can ever be done (`part2_status.csv`)**: Implemented and tested.
 - **Part 3 — Timing with unlimited bays (`part3_timing.csv`)**: Not yet implemented.
 - **Part 4 — Plan the real depot (`part4_schedule.csv`)**: Not yet implemented.

@@ -4,10 +4,11 @@ import csv
 from pathlib import Path
 from typing import Sequence
 
-from depot_night.models import TaskCheckResult, TaskRow
+from depot_night.models import TaskCheckResult, TaskRow, TaskStatusResult
 
 REQUIRED_TASK_COLUMNS = ("task_id", "duration_min", "needs", "depends_on")
 PART1_OUTPUT_COLUMNS = ("task_id", "issue")
+PART2_OUTPUT_COLUMNS = ("task_id", "status")
 
 
 def parse_dependencies(raw_depends_on: str) -> tuple[str, ...]:
@@ -55,3 +56,13 @@ def write_part1_checks_csv(path: Path, results: Sequence[TaskCheckResult]) -> No
         writer.writerow(PART1_OUTPUT_COLUMNS)
         for result in results:
             writer.writerow((result.task_id, result.issue.value))
+
+
+def write_part2_status_csv(path: Path, results: Sequence[TaskStatusResult]) -> None:
+    """Write Part 2 feasibility status results to part2_status.csv."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(PART2_OUTPUT_COLUMNS)
+        for result in results:
+            writer.writerow((result.task_id, result.status.value))

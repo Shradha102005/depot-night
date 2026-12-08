@@ -1,7 +1,7 @@
 """Part 1 task validation logic."""
 
 import re
-from typing import AbstractSet, Iterable, Optional
+from typing import AbstractSet, Iterable, Mapping, Optional
 
 from depot_night.models import Issue, TaskCheckResult, TaskDefinition, TaskRow
 
@@ -50,9 +50,10 @@ def classify_task_issue(task: TaskDefinition, known_task_ids: AbstractSet[str]) 
     return Issue.OK
 
 
-def validate_tasks(rows: Iterable[TaskRow]) -> list[TaskCheckResult]:
-    """Validate all distinct tasks in first-occurrence order."""
-    definitions = collect_task_definitions(rows)
+def validate_definitions(
+    definitions: Mapping[str, TaskDefinition],
+) -> list[TaskCheckResult]:
+    """Validate pre-collected task definitions in first-occurrence order."""
     known_task_ids = definitions.keys()
     return [
         TaskCheckResult(
@@ -61,3 +62,9 @@ def validate_tasks(rows: Iterable[TaskRow]) -> list[TaskCheckResult]:
         )
         for task in definitions.values()
     ]
+
+
+def validate_tasks(rows: Iterable[TaskRow]) -> list[TaskCheckResult]:
+    """Validate all distinct tasks in first-occurrence order."""
+    definitions = collect_task_definitions(rows)
+    return validate_definitions(definitions)

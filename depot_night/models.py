@@ -43,3 +43,20 @@ class TaskCheckResult:
 
     task_id: str
     issue: Issue
+
+
+class TaskStatus(str, Enum):
+    """Part 2 feasibility status classifications."""
+
+    INVALID = "INVALID"
+    CYCLE = "CYCLE"
+    BLOCKED = "BLOCKED"
+    RUNNABLE = "RUNNABLE"
+
+
+@dataclass(frozen=True)
+class TaskStatusResult:
+    """Part 2 status output row."""
+
+    task_id: str
+    status: TaskStatus

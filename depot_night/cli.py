@@ -4,8 +4,17 @@ import argparse
 from pathlib import Path
 from typing import Optional, Sequence
 
-from depot_night.io_csv import read_tasks_csv, write_part1_checks_csv
-from depot_night.validation import validate_tasks
+from depot_night.graph import classify_task_statuses
+from depot_night.io_csv import (
+    read_tasks_csv,
+    write_part1_checks_csv,
+    write_part2_status_csv,
+)
+from depot_night.validation import (
+    collect_task_definitions,
+    validate_definitions,
+    validate_tasks,
+)
 
 
 def run_part1(data_dir: Path, out_dir: Path) -> Path:
@@ -17,6 +26,24 @@ def run_part1(data_dir: Path, out_dir: Path) -> Path:
     results = validate_tasks(rows)
     write_part1_checks_csv(output_path, results)
     return output_path
+
+
+def run_pipeline(data_dir: Path, out_dir: Path) -> tuple[Path, Path]:
+    """Execute Parts 1 and 2 from data_dir/tasks.csv and write CSVs to out_dir."""
+    tasks_path = data_dir / "tasks.csv"
+    part1_path = out_dir / "part1_checks.csv"
+    part2_path = out_dir / "part2_status.csv"
+
+    rows = read_tasks_csv(tasks_path)
+    definitions = collect_task_definitions(rows)
+
+    part1_results = validate_definitions(definitions)
+    write_part1_checks_csv(part1_path, part1_results)
+
+    part2_results = classify_task_statuses(definitions, part1_results)
+    write_part2_status_csv(part2_path, part2_results)
+
+    return part1_path, part2_path
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,5 +68,5 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI main function."""
     parser = build_parser()
     args = parser.parse_args(argv)
-    run_part1(Path(args.data), Path(args.out))
+    run_pipeline(Path(args.data), Path(args.out))
     return 0

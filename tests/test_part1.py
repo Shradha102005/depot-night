@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depot_night.cli import main, run_part1
+from depot_night.cli import run_part1
 from depot_night.io_csv import parse_dependencies, read_tasks_csv
 from depot_night.models import Issue, TaskCheckResult, TaskRow
 from depot_night.validation import parse_positive_whole_number, validate_tasks
@@ -207,7 +207,7 @@ class Part1IntegrationTests(unittest.TestCase):
             expected_bytes = EXAMPLE_EXPECTED_PART1.read_bytes()
             self.assertEqual(actual_bytes, expected_bytes)
 
-    def test_cli_generates_only_part1_checks_with_exact_headers(self) -> None:
+    def test_run_part1_generates_only_part1_checks_with_exact_headers(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             data_dir = Path(tmp_dir) / "data"
             out_dir = Path(tmp_dir) / "out"
@@ -219,8 +219,7 @@ class Part1IntegrationTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            exit_code = main(["--data", str(data_dir), "--out", str(out_dir)])
-            self.assertEqual(exit_code, 0)
+            run_part1(data_dir, out_dir)
 
             files = sorted(p.name for p in out_dir.iterdir())
             self.assertEqual(files, ["part1_checks.csv"])
