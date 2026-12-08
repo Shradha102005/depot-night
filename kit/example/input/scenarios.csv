@@ -1,0 +1,4 @@
+scenario,unavailable_bay,from_min
+NORMAL,,
+BAY_FAULT,B1,60
+BAY_CLOSED,B2,0
