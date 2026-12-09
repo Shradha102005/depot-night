@@ -1,0 +1,150 @@
+{
+  "environment": {
+    "python_version": "3.13.5",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8
+  },
+  "config": {
+    "sizes": [
+      500,
+      2500,
+      5000
+    ],
+    "repetitions": 5,
+    "seed": 42,
+    "bays_count": 13,
+    "scenarios_count": 3
+  },
+  "results": [
+    {
+      "num_tasks": 500,
+      "runnable_tasks": 411,
+      "scenario_count": 3,
+      "makespans": {
+        "NORMAL": 759,
+        "BAY_FAULT": 793,
+        "BAY_CLOSED": 885
+      },
+      "repetitions": 5,
+      "stages_ms": {
+        "part1_parse_and_validate": {
+          "median_ms": 9.561,
+          "min_ms": 7.615,
+          "max_ms": 19.026
+        },
+        "part2_graph_classify": {
+          "median_ms": 5.008,
+          "min_ms": 2.828,
+          "max_ms": 5.567
+        },
+        "part3_cpm_timing": {
+          "median_ms": 5.424,
+          "min_ms": 2.623,
+          "max_ms": 10.772
+        },
+        "part4_schedule": {
+          "median_ms": 69.463,
+          "min_ms": 48.752,
+          "max_ms": 133.366
+        },
+        "csv_write": {
+          "median_ms": 12.014,
+          "min_ms": 9.924,
+          "max_ms": 18.653
+        },
+        "total": {
+          "median_ms": 97.119,
+          "min_ms": 78.088,
+          "max_ms": 185.345
+        }
+      }
+    },
+    {
+      "num_tasks": 2500,
+      "runnable_tasks": 1824,
+      "scenario_count": 3,
+      "makespans": {
+        "NORMAL": 3344,
+        "BAY_FAULT": 3485,
+        "BAY_CLOSED": 3902
+      },
+      "repetitions": 5,
+      "stages_ms": {
+        "part1_parse_and_validate": {
+          "median_ms": 50.545,
+          "min_ms": 26.329,
+          "max_ms": 73.663
+        },
+        "part2_graph_classify": {
+          "median_ms": 17.125,
+          "min_ms": 11.616,
+          "max_ms": 24.78
+        },
+        "part3_cpm_timing": {
+          "median_ms": 15.068,
+          "min_ms": 9.346,
+          "max_ms": 24.319
+        },
+        "part4_schedule": {
+          "median_ms": 442.664,
+          "min_ms": 319.559,
+          "max_ms": 682.058
+        },
+        "csv_write": {
+          "median_ms": 22.892,
+          "min_ms": 18.615,
+          "max_ms": 39.54
+        },
+        "total": {
+          "median_ms": 510.59,
+          "min_ms": 396.955,
+          "max_ms": 844.361
+        }
+      }
+    },
+    {
+      "num_tasks": 5000,
+      "runnable_tasks": 3243,
+      "scenario_count": 3,
+      "makespans": {
+        "NORMAL": 5899,
+        "BAY_FAULT": 6050,
+        "BAY_CLOSED": 6882
+      },
+      "repetitions": 5,
+      "stages_ms": {
+        "part1_parse_and_validate": {
+          "median_ms": 52.599,
+          "min_ms": 45.358,
+          "max_ms": 106.765
+        },
+        "part2_graph_classify": {
+          "median_ms": 22.926,
+          "min_ms": 18.574,
+          "max_ms": 23.956
+        },
+        "part3_cpm_timing": {
+          "median_ms": 18.863,
+          "min_ms": 17.126,
+          "max_ms": 21.111
+        },
+        "part4_schedule": {
+          "median_ms": 826.031,
+          "min_ms": 782.303,
+          "max_ms": 1057.986
+        },
+        "csv_write": {
+          "median_ms": 28.2,
+          "min_ms": 25.662,
+          "max_ms": 60.903
+        },
+        "total": {
+          "median_ms": 943.729,
+          "min_ms": 894.406,
+          "max_ms": 1208.36
+        }
+      }
+    }
+  ]
+}

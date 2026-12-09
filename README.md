@@ -15,8 +15,9 @@ Solution for the **Depot Night** technical assessment.
     - `timing.py` — Part 3 Critical Path Method (CPM) timing calculations (`build_runnable_topological_order`, `compute_cpm_timings`).
     - `scheduler.py` — Part 4 resource-constrained depot scheduling and schedule validation (`schedule_all_scenarios`, `schedule_scenario`, `validate_scenario_schedule`, `compute_schedule_makespan`).
     - `cli.py` & `__main__.py` — CLI entry point (`--data`, `--out`).
-  - `tests/` — unit and integration tests (`test_part1.py`, `test_part2.py`, `test_part3.py`, `test_part4.py`).
-  - `Makefile` — root build/run integration (`run` and `test` targets), adapted from `starter/Makefile` so `DATA=./kit/data` works from the repository root while preserving `kit/` and `starter/` unmodified.
+  - `tests/` — unit and integration tests (`test_part1.py`, `test_part2.py`, `test_part3.py`, `test_part4.py`, `test_benchmark.py`).
+  - `benchmarks/` — reproducible scaling benchmark (`benchmark_scale.py`) and saved measurements (`benchmark_results.json`).
+  - `Makefile` — root build/run integration (`run`, `test`, and `bench` targets), adapted from `starter/Makefile` so `DATA=./kit/data` works from the repository root while preserving `kit/` and `starter/` unmodified.
   - `kit/` — supplied dataset (`kit/data/`) and example inputs/expected outputs (`kit/example/`).
 
 ## How to Run
@@ -49,6 +50,22 @@ Or directly with Python:
 python -m unittest discover -s tests -v
 python -m pytest -v
 ```
+
+### Running Scaling Benchmarks
+
+Using `make`:
+
+```sh
+make bench
+```
+
+Or directly with Python:
+
+```sh
+python -m benchmarks.benchmark_scale --sizes 500 2500 5000 --reps 5
+```
+
+Benchmark output is written to `benchmarks/benchmark_results.json`.
 
 ## Input and Output Locations
 
@@ -104,9 +121,20 @@ python -m pytest -v
   - Breaks bay ties deterministically by preferring bays with an earlier start time, then bays with an impending cutoff, then bay input order.
 - **Schedule validation (`validate_scenario_schedule`)**: Every generated scenario schedule is verified for completeness, RUNNABLE-only membership, bay existence and type matching, non-overlap, dependency precedence, unavailability cutoffs, and non-negative integer times.
 
+## Part 5 — Taking It to Production
+
+- Production architecture (600 depots × 5,000 tasks/depot, second-level refreshes, open-source stack), Mermaid architecture diagram, scaling benchmark measurements (`benchmarks/benchmark_results.json`), and answers to all four production questions are documented in [NOTES.md](NOTES.md).
+
 ## Current Implementation Status
 
 - **Part 1 — Find broken task entries (`part1_checks.csv`)**: Implemented and tested.
 - **Part 2 — What can ever be done (`part2_status.csv`)**: Implemented and tested.
 - **Part 3 — Timing with unlimited bays (`part3_timing.csv`)**: Implemented and tested.
 - **Part 4 — Plan the real depot (`part4_schedule.csv`)**: Implemented and tested.
+- **Part 5 — Taking it to production (`NOTES.md`, `benchmarks/`)**: Implemented and verified.
+
+## Known Limitations
+
+- Part 4 uses a deterministic greedy list-scheduling heuristic rather than an exact solver (MILP/CP-SAT), so global makespan optimality is not guaranteed on adversarial inputs (see `NOTES.md` for a concrete example).
+- Production components described in `NOTES.md` (OCPP telemetry ingestion, NATS/Kafka broker, PostgreSQL OCC/GIST constraints, distributed workers) are architectural designs and are not implemented inside this local CLI package.
+- On systems without `make` installed (such as default Windows PowerShell), invoke `python -m depot_night --data ./kit/data --out ./out` directly.
