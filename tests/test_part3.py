@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from depot_night.cli import main, run_pipeline
+from depot_night.cli import run_part3
 from depot_night.graph import classify_task_statuses
 from depot_night.models import TaskRow, TaskTimingResult
 from depot_night.timing import compute_cpm_timings
@@ -224,7 +224,7 @@ class Part3IntegrationTests(unittest.TestCase):
     def test_supplied_example_matches_expected_outputs_exactly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             out_dir = Path(tmp_dir) / "out"
-            part1_path, part2_path, part3_path = run_pipeline(
+            part1_path, part2_path, part3_path = run_part3(
                 EXAMPLE_INPUT_DIR, out_dir
             )
 
@@ -246,7 +246,7 @@ class Part3IntegrationTests(unittest.TestCase):
                 part3_path.read_bytes(), EXAMPLE_EXPECTED_PART3.read_bytes()
             )
 
-    def test_cli_generates_parts_1_2_3_with_exact_headers_and_order(self) -> None:
+    def test_run_part3_generates_parts_1_2_3_with_exact_headers_and_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             data_dir = Path(tmp_dir) / "data"
             out_dir = Path(tmp_dir) / "out"
@@ -260,8 +260,7 @@ class Part3IntegrationTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            exit_code = main(["--data", str(data_dir), "--out", str(out_dir)])
-            self.assertEqual(exit_code, 0)
+            run_part3(data_dir, out_dir)
             self.assertEqual(
                 sorted(p.name for p in out_dir.iterdir()),
                 ["part1_checks.csv", "part2_status.csv", "part3_timing.csv"],

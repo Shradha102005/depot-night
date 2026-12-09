@@ -1,6 +1,6 @@
 # Design Notes — Depot Night
 
-This document records the key implementation and algorithmic decisions made so far (Parts 1, 2, and 3).
+This document records the key implementation and algorithmic decisions made for Parts 1–4.
 
 ## Project Structure and Language Choice
 
@@ -35,3 +35,18 @@ This document records the key implementation and algorithmic decisions made so f
   - Consistent with the specification ("how many minutes it can slip without delaying the final finish"), `latest_finish` for every sink node across all disconnected components is initialized to the global `max(earliest_finish)` rather than each component's local finish.
 - **Empty RUNNABLE guard**:
   - If zero tasks are `RUNNABLE`, `compute_cpm_timings` returns `[]` immediately rather than calling `max()` on an empty dictionary, producing a header-only `part3_timing.csv`.
+
+## Part 4 Decisions
+
+- **Two-heap per-bay-type list scheduling with gap filling**:
+  - Each `RUNNABLE` task is prioritized using its remaining critical-path length (`remaining_cp`: longest path from the task to a sink in the RUNNABLE DAG), then longer task duration, then input order.
+  - Using a `waiting` min-heap (by dependency completion time) and an `available` max-heap (by `-remaining_cp`) per bay type avoids `O(N^2)` re-evaluations when many independent tasks contend for the same bay type, while a cross-type event heap (`type_heap` with `type_version` lazy invalidation) preserves chronological scheduling across dependent bay types.
+- **Earliest-slot insertion (`find_earliest_bay_slot`) with binary search**:
+  - Intervals on each bay are kept sorted (`bisect.insort`), and `bisect_right` locates the starting interval in `O(log K)` time before scanning forward for a gap that fits `duration` before any `from_min` cutoff.
+- **Bay tie-breaking for unavailability cutoffs**:
+  - When multiple compatible bays offer the same earliest start time, bays with an impending unavailability cutoff (`from_min` not `None`, ordered by smaller `from_min`) are preferred before always-available bays, utilizing expiring capacity early without blocking later tasks.
+- **Post-schedule validation and explicit failure**:
+  - `validate_scenario_schedule` runs at the end of every scenario and raises `ScheduleValidationError` on any violation; unschedulable scenarios (e.g., missing bay types or tasks that cannot finish before `from_min`) raise `SchedulingError` rather than emitting partial CSVs.
+- **Known limitations**:
+  - This is a deterministic greedy list-scheduling heuristic (not an exact MILP/CP-SAT solver), so it is not guaranteed to find the global minimum makespan on adversarial inputs where intentionally delaying a task or reserving a bay yields a shorter overall schedule.
+  - Because `type_min_tail` advances by the minimum tail of open bays of a type, a task whose `dep_ready` is later than an early gap on a bay is still placed via `find_earliest_bay_slot`, though the heap advances by bay-type horizon rather than enumerating all individual idle gaps upfront.

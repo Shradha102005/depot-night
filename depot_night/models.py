@@ -71,3 +71,30 @@ class TaskTimingResult:
     earliest_finish: int
     slack: int
     critical: int
+
+
+@dataclass(frozen=True)
+class BaySpec:
+    """Depot bay definition from bays.csv."""
+
+    bay_id: str
+    bay_type: str
+
+
+@dataclass(frozen=True)
+class ScenarioSpec:
+    """Scenario availability definition from scenarios.csv."""
+
+    name: str
+    unavailable_bay: Optional[str] = None
+    from_min: Optional[int] = None
+
+
+@dataclass(frozen=True)
+class ScheduleEntry:
+    """Part 4 scheduled task assignment row."""
+
+    scenario: str
+    task_id: str
+    bay_id: str
+    start_min: int
